@@ -1,48 +1,103 @@
-NAME = 
+# ╔═══════════════════════════════════════════════════════════════════╗
+# ║ 🚀 Piscine embedded									              ║
+# ╚═══════════════════════════════════════════════════════════════════╝
 
-CC = avr-gcc
+NAME        = main
 
-FLASH = avr-objcopy avrdude
-#programmeur " arduino "
-BRATE = 115200
+SRCDIR      = src
+OBJDIR      = obj
+INCDIR      = include
 
-F_CPU = 
+SRC         = main.c
+OBJ         = $(addprefix $(OBJDIR)/,$(SRC:.c=.o))
 
-all:
+BIN         = $(NAME).bin
+HEX         = $(NAME).hex
 
-hex:
 
-flash:
+# ╔═══════════════════════════════════════════════════════════════════╗
+# ║ ✨ AVR Configuration ✨									        ║
+# ╚═══════════════════════════════════════════════════════════════════╝
 
-clean:
+MCU         = atmega328p
+F_CPU       = 16000000UL
 
-SRCDIR = src
-OBJDIR = obj
-INCDIR = include
 
-# Source Files
-SRC = main.cpp
-OBJ = $(SRC:.cpp=.o)
-SRC := $(addprefix $(SRCDIR)/, $(SRC))
-OBJ := $(patsubst $(SRCDIR)/%, $(OBJDIR)/%, $(OBJ))
+# ╔═══════════════════════════════════════════════════════════════════╗
+# ║ 🔧 Tools 						                                  ║
+# ╚═══════════════════════════════════════════════════════════════════╝
 
-# Compilation mode (silent by default, set VERBOSE=1 to show commands)
+CC          = avr-gcc
+OBJCOPY     = avr-objcopy
+
+CFLAGS      = -mmcu=$(MCU) -DF_CPU=$(F_CPU) -Os -I$(INCDIR)
+
+PROGRAMMER  = arduino
+BAUD        = 115200
+PORT        = /dev/ttyUSB0
+AVRDUDE     = avrdude -c $(PROGRAMMER) -p $(MCU) -P $(PORT) -b $(BAUD)
+
+
+# ╔═══════════════════════════════════════════════════════════════════╗
+# ║ 🛰️ Build System 							                       ║
+# ╚═══════════════════════════════════════════════════════════════════╝
+
 VERBOSE ?= 0
 ifeq ($(VERBOSE),1)
-  V := 
+    V :=
 else
-  V := @
+    V := @
 endif
 
-# Colors
-RED     := "\033[1;31m"
-GREEN   := "\033[1;32m"
-RESET   := "\033[0m"
+DEP = $(OBJ:.o=.d)
 
-# Clean Rules
+
+# ╔═══════════════════════════════════════════════════════════════════╗
+# ║ 🚧 Rules						                                  ║
+# ╚═══════════════════════════════════════════════════════════════════╝
+
+all: $(HEX) flash
+
+$(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)
+	$(V)mkdir -p $(dir $@)
+	$(V)$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+
+$(BIN): $(OBJ)
+	$(V)$(CC) $(CFLAGS) -o $(BIN) $(OBJ)
+
+$(HEX): $(BIN)
+	$(V)$(OBJCOPY) -O ihex $(BIN) $(HEX)
+
+flash: $(HEX)
+	$(V)$(AVRDUDE) -U flash:w:$(HEX)
+
+$(OBJDIR):
+	$(V)mkdir -p $(OBJDIR)
+
+
+# ╔═══════════════════════════════════════════════════════════════════╗
+# ║ 🧹 Maintenance 						                              ║
+# ╚═══════════════════════════════════════════════════════════════════╝
+
 clean:
-	$(V)echo $(RED)'[$(NAME)] Cleaning objects'$(RESET)
 	$(V)rm -rf $(OBJDIR)
 
-.PHONY: all clean fclean re bonus regen
+fclean: clean
+	$(V)rm -f $(BIN) $(HEX)
+
+re: fclean all
+
+
+# ╔═══════════════════════════════════════════════════════════════════╗
+# ║ 📎 Dependencies 									              ║
+# ╚═══════════════════════════════════════════════════════════════════╝
+
+-include $(DEP)
+
+
+# ╔═══════════════════════════════════════════════════════════════════╗
+# ║ 🏁 Autre 				                                          ║
+# ╚═══════════════════════════════════════════════════════════════════╝
+
+.PHONY: all clean fclean re flash
 .DEFAULT_GOAL := all
