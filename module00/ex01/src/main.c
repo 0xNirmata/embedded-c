@@ -6,4 +6,6 @@ int	main(void) {
 	PORTB |= (1 << PB0);
 	_delay_ms(5000);
 	PORTB &= ~(1 << PB0);
+
+	return (0);
 }
