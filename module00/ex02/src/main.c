@@ -5,11 +5,13 @@ int	main(void) {
 	DDRB |= (1 << PB0);
 	DDRD &= ~(1 << PD2);
 
+	uint8_t last_state = 1;
+
 	while (1) {
-		if ( !(PIND & ( 1 << PD2 )) ) {
-			PORTB |= (1 << PB0);
-			PORTB &= ~(1 << PB0);
-		}
+		uint8_t current_state = PIND & (1 << PD2);
+		if (!current_state && last_state)
+			PORTB ^= (1 << PB0);
+		last_state = current_state;
 	}
 
 	return (0);
