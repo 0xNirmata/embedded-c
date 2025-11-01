@@ -11,10 +11,14 @@ int main( void ) {
 	DDRB |= (1 << PB4);
 	
 	// Value utiliser pour incrementer / decrementer
-	uint8_t value = 0;
+	uint8_t value = 0b0000;
 
 	// Lecture des boutons ( via PINx )
-	while (1) {
-		
-	}
+	
+
+	// try to put all the needed LED in light
+	PORTB |= (1 << PB0);
+	PORTB |= (1 << PB1);
+	PORTB |= (1 << PB2);
+	PORTB |= (1 << PB4);
 }
