@@ -14,5 +14,7 @@ int main( void ) {
 	uint8_t value = 0;
 
 	// Lecture des boutons ( via PINx )
-	
+	while (1) {
+		
+	}
 }
