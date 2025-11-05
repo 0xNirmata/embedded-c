@@ -1,6 +1,6 @@
 #include <avr/io.h>
 
-/* ANCHOR TIC TAC
+/* ANCHOR Clignotant
  *	only one bitwise operation means you need to reverse the octet
 
  *	volatile for the long is usefull to cancel optimisation of the compilateur
