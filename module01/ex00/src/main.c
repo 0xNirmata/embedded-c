@@ -15,7 +15,7 @@ int main( void ) {
 	while ( 1 ) {
 		PORTB ^= (1 << PB1);
 
-		for( volatile long i = 0; i < 160000; i++) { }
+		for( volatile long i = 0; i < 160000; i++ ) { }
 	}
 
 	return (0);
