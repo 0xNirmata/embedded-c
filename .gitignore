@@ -1,0 +1,7 @@
+# Build output of each exercise
+/module*/ex*/obj/
+/module*/ex*/bin/
+/module*/ex*/hex/
+
+# Editor files
+/.vscode/
